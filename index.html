@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Care Near Me Seattle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clear, private — a trusted pharmacist, never preachy.
+   IDEA: a medicine box — the page is cut into flat labelled panels.
+   PICTURE: a live map of the region: you, distance rings, numbered clinics.
+   COLOUR and TYPE: white, emerald #00a86b, pale pink #ffd6e0, black; Schibsted Grotesk.
+   LAYOUT: label band + search, then map panel beside a ranked list, then info panels. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0b0b,#eaf6ef);--muted:light-dark(#4a524e,#a9c2b5);
+--em:#00a86b;--emd:light-dark(#007a4e,#3fd69a);--pink:light-dark(#ffd6e0,#3a1f27);--pinkink:light-dark(#7a1f3a,#ffc2d2);
+--line:light-dark(#0b0b0b,#2f5c47);--panel:light-dark(#f4faf7,#0a2219);--map:light-dark(#eef7f2,#071a12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--emd)}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--em);color:#04140d;padding-bottom:28px}
+.top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px;font-weight:800;text-wrap:balance}
+.lede{margin:0;max-width:62ch;font-size:17px}
+.exit{background:#04140d;color:#fff;border:0;border-radius:8px;padding:10px 16px;font:700 15px/1.2 'Schibsted Grotesk',system-ui,sans-serif;min-height:44px;cursor:pointer}
+form.search{margin-top:22px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) minmax(0,.9fr) auto;gap:10px;align-items:end;background:#fff;color:#0b0b0b;border:2px solid #04140d;border-radius:12px;padding:14px}
+label{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
+input,select{width:100%;font:16px/1.2 'Schibsted Grotesk',system-ui,sans-serif;padding:10px 12px;min-height:44px;border:1.5px solid #0b0b0b;border-radius:8px;background:#fff;color:#0b0b0b}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #ff5c8a;outline-offset:2px}
+.go{background:#04140d;color:#fff;border:0;border-radius:8px;padding:0 22px;min-height:44px;font:700 16px/1.2 'Schibsted Grotesk',system-ui,sans-serif;cursor:pointer}
+.hint{font-size:13px;color:#33443c;margin:8px 2px 0}
+#msg{font-weight:700;margin:10px 2px 0;min-height:1.4em}
+main.band{padding-top:24px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:start}
+.mappanel{border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--map);position:sticky;top:12px}
+.maphead{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:2px solid var(--line);font-size:14px;background:var(--bg)}
+.key span{display:inline-flex;align-items:center;gap:6px;margin-right:12px;white-space:nowrap}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;border:1.5px solid var(--ink)}
+.fig{position:relative;height:clamp(380px,62vh,620px);cursor:crosshair}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.mapnote{font-size:13px;color:var(--muted);padding:8px 14px;margin:0;border-top:1px solid var(--line);background:var(--bg)}
+.summary{font-size:15px;color:var(--muted);margin:0 0 12px}
+.card{border:2px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;background:var(--bg)}
+.card.hl{box-shadow:0 0 0 3px #ff5c8a}
+.num{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;border:2px solid var(--ink)}
+.num.ab{background:var(--em);color:#04140d}.num.bc{background:#ffd6e0;color:#7a1f3a}
+.card h3{margin:0;font-size:19px;line-height:1.2}
+.dist{font-weight:800;white-space:nowrap;color:var(--emd)}
+.addr{margin:2px 0 8px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.tag{font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--pink);color:var(--pinkink)}
+.tag.a{background:light-dark(#d6f5e7,#0f3b28);color:var(--emd)}
+.fit{font-size:14px;font-weight:700;margin:4px 0}
+.cnote{font-size:14px;margin:4px 0 8px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.acts a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:8px;text-decoration:none;font-weight:700;color:var(--ink);font-size:15px}
+.acts a.p{background:var(--ink);color:var(--bg)}
+.empty{border:2px dashed var(--line);border-radius:12px;padding:20px}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.box{border:2px solid var(--line);border-radius:12px;padding:18px}
+.box.pk{background:var(--pink);color:var(--pinkink);border-color:transparent}
+.box.gr{background:var(--panel)}
+.box h2{font-size:22px;line-height:1.15;margin:0 0 8px}
+.box ul{margin:0;padding-left:18px}.box li{margin:6px 0}
+.nowrap{white-space:nowrap}
+footer{font-size:13px;color:var(--muted)}
+footer ul{padding-left:18px}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.mappanel{position:static}}
+@media(max-width:600px){form.search{grid-template-columns:minmax(0,1fr)}.fig{height:380px}}
+@media(prefers-reduced-motion:no-preference){.you{animation:pulse 2s ease-out infinite}@keyframes pulse{0%{r:7}60%{r:16;opacity:.15}100%{r:16;opacity:0}}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Find birth control and abortion care near you</h1>
+      <p class="lede">Greater Seattle, from Everett to Tacoma. Type your ZIP code or neighborhood and see the closest clinics, what each one offers, and how far along in pregnancy they can help. Nothing you type leaves this page.</p>
+    </div>
+    <button class="exit" id="exit" type="button" title="Hide this page and open a weather site">Quick exit</button>
+  </div>
+  <form class="search" id="f" autocomplete="off">
+    <div><label for="where">Where are you?</label><input id="where" placeholder="ZIP or place, e.g. 98105 or Kent" inputmode="text"></div>
+    <div><label for="need">What do you need?</label>
+      <select id="need">
+        <option value="all">Show everything</option>
+        <option value="bc">Birth control (pill, IUD, implant, shot…)</option>
+        <option value="ec">Morning-after pill / emergency contraception</option>
+        <option value="ab">End a pregnancy (abortion)</option>
+      </select></div>
+    <div><label for="wk">Weeks since last period</label><input id="wk" type="number" min="0" max="40" step="1" placeholder="Optional"></div>
+    <button class="go" type="submit">Search</button>
+  </form>
+  <p class="hint">Not sure of a ZIP? Tap anywhere on the map to set your spot. Weeks are counted from the first day of your last period.</p>
+  <p id="msg" role="status" aria-live="polite"></p>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <div class="grid">
+    <section class="mappanel" aria-label="Map of clinics">
+      <div class="maphead"><strong>Map</strong>
+        <span class="key"><span><i class="dot" style="background:#00a86b"></i>Abortion care</span><span><i class="dot" style="background:#ffd6e0"></i>Birth control</span><span><i class="dot" style="background:#ff5c8a"></i>You</span></span></div>
+      <div class="fig" id="fig"><svg id="map" role="img" aria-label="Clinic locations relative to you"></svg></div>
+      <p class="mapnote">Rings show 5 and 10 miles in a straight line. Pins are approximate; use Directions for the exact route.</p>
+    </section>
+    <section aria-label="Results">
+      <p class="summary" id="sum"></p>
+      <div id="list"></div>
+    </section>
+  </div>
+</div></main>
+
+<section class="band" style="padding-top:0"><div class="wrap info">
+  <div class="box gr">
+    <h2>No clinic visit needed</h2>
+    <ul>
+      <li><b>Morning-after pill</b> (levonorgestrel) is sold over the counter at pharmacies in Washington with no prescription and no age limit. It works best the sooner you take it.</li>
+      <li><b>Opill</b>, a daily birth control pill, is also sold over the counter. Condoms are free at Public Health clinics.</li>
+      <li><b>Abortion pill by telehealth:</b> Cedar River Clinics offers video visits up to 11 weeks with pills mailed to you in Washington. Call <span class="nowrap">425-255-0471</span>.</li>
+    </ul>
+  </div>
+  <div class="box pk">
+    <h2>Your rights in Washington</h2>
+    <ul>
+      <li>At <b>any age</b> you can get birth control or an abortion without a parent's, guardian's or partner's permission.</li>
+      <li>Your health records are confidential. But if you use a parent's or spouse's insurance, they may see the bill. Paying yourself, Apple Health, or an abortion fund is more private.</li>
+      <li>Watch out for "crisis pregnancy centers." They look like clinics but don't provide abortion or birth control. Every abortion clinic on this page does.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h2>Help paying or deciding</h2>
+    <ul>
+      <li><b>Apple Health</b> (Washington Medicaid) covers abortion and birth control. You don't need to be a U.S. citizen.</li>
+      <li><b>Northwest Abortion Access Fund:</b> help with cost, rides and a place to stay. <span class="nowrap">1-866-692-2310</span>, <a href="https://nwaafund.org">nwaafund.org</a></li>
+      <li><b>National Abortion Hotline:</b> <span class="nowrap">1-800-772-9100</span>, many languages.</li>
+      <li><b>Repro Legal Helpline</b> (free, confidential): <span class="nowrap">1-844-868-2812</span>.</li>
+    </ul>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p><b>Always call before you go.</b> Hours, week limits and services change. Information was gathered in November 2026 from these public sources:</p>
+  <ul>
+    <li>Public Health – Seattle &amp; King County, abortion services and sexual &amp; reproductive health clinic pages (kingcounty.gov)</li>
+    <li>Washington State Department of Health clinic network and "How to pay for abortion care" pages (doh.wa.gov)</li>
+    <li>Washington 211 / King County Community Resources listings (wa211.org)</li>
+    <li>Planned Parenthood and Cedar River Clinics health-center pages; Washington Attorney General "Know your reproductive rights"</li>
+  </ul>
+  <p>This tool shares information, not medical advice. If you are in danger, call 911.</p>
+</div></footer>
+
+<script>
+{
+const P = [{"id":"pp-central","name":"Planned Parenthood – Central District","org":"Planned Parenthood","address":"2001 E Madison St, Seattle, WA 98122","lat":47.6177,"lon":-122.3064,"phone":"1-800-769-0045","url":"https://www.plannedparenthood.org/health-center/washington/seattle/98122/central-district-health-center-3309-91810/abortion","bc":true,"ec":true,"pill":11,"inclinic":23.86,"notes":"In-clinic abortion up to 23 weeks 6 days. Saturday appointments listed by King County."},{"id":"pp-northgate","name":"Planned Parenthood – Northgate","org":"Planned Parenthood","address":"1200 N Northgate Way, Seattle, WA 98133","lat":47.7083,"lon":-122.3408,"phone":"1-800-769-0045","url":"https://www.plannedparenthood.org/health-center/washington/seattle/98133/northgate-health-center-2513-91810","bc":true,"ec":true,"pill":11,"inclinic":13.86,"notes":"Walk in for emergency contraception during service hours."},{"id":"pp-whitecenter","name":"Planned Parenthood – White Center","org":"Planned Parenthood","address":"9942 8th Ave SW, Seattle, WA 98106","lat":47.5118,"lon":-122.3437,"phone":"1-800-769-0045","url":"https://www.plannedparenthood.org/get-care","bc":true,"ec":true,"pill":11,"inclinic":null,"notes":""},{"id":"pp-udistrict","name":"Planned Parenthood – University District","org":"Planned Parenthood","address":"5020 Roosevelt Way NE, Seattle, WA 98105","lat":47.6655,"lon":-122.3175,"phone":"1-800-769-0045","url":"https://www.plannedparenthood.org/get-care","bc":true,"ec":true,"pill":null,"inclinic":null,"notes":"Birth control, pregnancy tests and options counseling; telehealth available."},{"id":"pp-bellevue","name":"Planned Parenthood – Eastside (Bellevue)","org":"Planned Parenthood","address":"14730 NE 8th St, Bellevue, WA 98007","lat":47.617,"lon":-122.143,"phone":"1-800-769-0045","url":"https://www.plannedparenthood.org/get-care","bc":true,"ec":true,"pill":11,"inclinic":13.86,"notes":""},{"id":"pp-fedway","name":"Planned Parenthood – Federal Way","org":"Planned Parenthood","address":"1105 S 348th St, Suite B103, Federal Way, WA 98003","lat":47.2875,"lon":-122.315,"phone":"1-800-769-0045","url":"https://www.plannedparenthood.org/health-center/washington/federal-way/98003/federal-way-health-center-2503-91810/abortion","bc":true,"ec":true,"pill":11,"inclinic":null,"notes":"Abortion pill only; no in-clinic abortion here."},{"id":"pp-lynnwood","name":"Planned Parenthood – Lynnwood","org":"Planned Parenthood","address":"19505 76th Ave W, Suite 200, Lynnwood, WA 98036","lat":47.8235,"lon":-122.333,"phone":"1-800-769-0045","url":"https://www.plannedparenthood.org/get-care","bc":true,"ec":true,"pill":11,"inclinic":null,"notes":"Abortion pill listed by King County; call to confirm current services."},{"id":"pp-everett","name":"Planned Parenthood – Everett","org":"Planned Parenthood","address":"1509 32nd St, Everett, WA 98201","lat":47.969,"lon":-122.205,"phone":"1-800-769-0045","url":"https://www.plannedparenthood.org/health-center/washington/everett/98201/everett-health-center-2994-91810","bc":true,"ec":true,"pill":11,"inclinic":"call","notes":"Offers abortion pill and in-clinic abortion; call for in-clinic week limit. Walk-ins for emergency contraception."},{"id":"crc-renton","name":"Cedar River Clinics – Renton","org":"Cedar River Clinics","address":"601 S Carr Rd, Suite 200, Renton, WA 98055","lat":47.4385,"lon":-122.213,"phone":"425-255-0471","url":"https://cedarriverclinics.org/","bc":true,"ec":true,"pill":11,"inclinic":26,"notes":"Abortion pill in person or by telehealth (pills mailed). Sliding fee scale."},{"id":"lilith-seattle","name":"Lilith Clinic – North Seattle","org":"Lilith Clinic","address":"9730 3rd Ave NE, Suite 200, Seattle, WA 98115","lat":47.699,"lon":-122.326,"phone":"206-985-9553","url":"https://lilithclinic.com/seattle/","bc":false,"ec":false,"pill":null,"inclinic":26,"notes":"Procedural abortion to 26 weeks; Saturday appointments."},{"id":"uw-fp","name":"UW Medical Center – Family Planning (Roosevelt)","org":"UW Medicine","address":"4245 Roosevelt Way NE, Seattle, WA 98105","lat":47.6595,"lon":-122.3175,"phone":"206-598-5500 (option 2)","url":"https://www.uwmedicine.org/","bc":true,"ec":true,"pill":10,"inclinic":"viability","notes":"In-clinic abortion up to viability."},{"id":"awh-fedway","name":"All Women's Health – Federal Way","org":"All Women's Health","address":"34617 11th Pl S, Suite 302, Federal Way, WA 98003","lat":47.2895,"lon":-122.3175,"phone":"253-471-3464","url":"https://awhfederalway.com/","bc":false,"ec":false,"pill":10,"inclinic":26,"notes":""},{"id":"crc-tacoma","name":"Cedar River Clinics – Tacoma","org":"Cedar River Clinics","address":"1401-A Martin Luther King Jr Way, Tacoma, WA 98405","lat":47.251,"lon":-122.451,"phone":"253-473-6031","url":"https://cedarriverclinics.org/","bc":true,"ec":true,"pill":11,"inclinic":26,"notes":""},{"id":"awh-tacoma","name":"All Women's Health – Tacoma","org":"All Women's Health","address":"3711 Pacific Ave, Suite 200, Tacoma, WA 98418","lat":47.224,"lon":-122.433,"phone":"253-471-3464","url":"https://awhfederalway.com/","bc":false,"ec":false,"pill":"call","inclinic":"call","notes":"Call for current week limits."},{"id":"ph-auburn","name":"Public Health – Auburn","org":"Public Health – Seattle & King County","address":"901 Auburn Way N, Suite A, Auburn, WA 98002","lat":47.3165,"lon":-122.228,"phone":"206-477-0600","url":"https://kingcounty.gov/en/dept/dph/health-safety/health-centers-programs-services/public-health-centers/auburn","bc":true,"ec":true,"pill":null,"inclinic":null,"teen":true,"notes":"Free or low cost. Pill, patch, ring, shot, IUD, implant. Teen Clinic for ages 20 and under. Abortion referrals."},{"id":"ph-eastgate","name":"Public Health – Eastgate (Bellevue)","org":"Public Health – Seattle & King County","address":"14350 SE Eastgate Way, Bellevue, WA 98007","lat":47.578,"lon":-122.146,"phone":"206-477-8000","url":"https://kingcounty.gov/en/dept/dph/health-safety/health-centers-programs-services/birth-control-sexual-health","bc":true,"ec":true,"pill":null,"inclinic":null,"teen":true,"notes":"Free or low cost. Teen Clinic walk-ins listed Wednesdays 1–5pm. Abortion referrals."},{"id":"ph-kent","name":"Public Health – Kent","org":"Public Health – Seattle & King County","address":"25742 104th Ave SE, Kent, WA 98030","lat":47.372,"lon":-122.201,"phone":"206-477-6950","url":"https://kingcounty.gov/en/dept/dph/health-safety/health-centers-programs-services/birth-control-sexual-health","bc":true,"ec":true,"pill":null,"inclinic":null,"teen":true,"notes":"Free or low cost, including IUDs and implants. Teen Clinic. Abortion referrals."},{"id":"ph-fedway","name":"Public Health – Federal Way","org":"Public Health – Seattle & King County","address":"33431 13th Pl S, Federal Way, WA 98003","lat":47.303,"lon":-122.317,"phone":"206-477-6800","url":"https://kingcounty.gov/en/dept/dph/health-safety/health-centers-programs-services/public-health-centers/federal-way","bc":true,"ec":true,"pill":null,"inclinic":null,"teen":true,"notes":"Free or low cost. Teen Clinic for ages 20 and under. Abortion referrals."}];
+const G = {"zips":{"98101":[47.6105,-122.334],"98102":[47.634,-122.323],"98103":[47.673,-122.342],"98104":[47.602,-122.329],"98105":[47.663,-122.302],"98106":[47.534,-122.355],"98107":[47.668,-122.377],"98108":[47.544,-122.311],"98109":[47.631,-122.344],"98112":[47.63,-122.297],"98115":[47.685,-122.299],"98116":[47.572,-122.396],"98117":[47.689,-122.378],"98118":[47.542,-122.271],"98119":[47.638,-122.369],"98121":[47.615,-122.346],"98122":[47.611,-122.305],"98125":[47.717,-122.303],"98126":[47.545,-122.373],"98133":[47.739,-122.343],"98134":[47.577,-122.339],"98136":[47.537,-122.39],"98144":[47.586,-122.299],"98146":[47.499,-122.359],"98148":[47.444,-122.326],"98155":[47.755,-122.3],"98166":[47.46,-122.342],"98168":[47.49,-122.292],"98177":[47.742,-122.37],"98178":[47.499,-122.247],"98188":[47.448,-122.273],"98198":[47.395,-122.311],"98199":[47.648,-122.397],"98004":[47.618,-122.205],"98005":[47.615,-122.169],"98006":[47.56,-122.153],"98007":[47.611,-122.143],"98008":[47.605,-122.111],"98033":[47.678,-122.193],"98034":[47.717,-122.212],"98052":[47.674,-122.122],"98053":[47.667,-122.04],"98011":[47.752,-122.205],"98028":[47.753,-122.247],"98029":[47.559,-122.005],"98027":[47.5,-122.017],"98039":[47.625,-122.24],"98040":[47.57,-122.222],"98074":[47.626,-122.041],"98075":[47.585,-122.035],"98072":[47.758,-122.15],"98055":[47.448,-122.205],"98056":[47.51,-122.195],"98057":[47.472,-122.22],"98058":[47.448,-122.129],"98059":[47.487,-122.144],"98030":[47.368,-122.198],"98031":[47.405,-122.194],"98032":[47.392,-122.26],"98042":[47.367,-122.115],"98001":[47.31,-122.265],"98002":[47.308,-122.216],"98092":[47.29,-122.13],"98003":[47.306,-122.315],"98023":[47.306,-122.37],"98038":[47.387,-122.04],"98070":[47.41,-122.46],"98402":[47.253,-122.443],"98403":[47.265,-122.458],"98404":[47.212,-122.411],"98405":[47.248,-122.47],"98406":[47.264,-122.513],"98407":[47.29,-122.505],"98408":[47.199,-122.445],"98409":[47.204,-122.482],"98418":[47.223,-122.446],"98422":[47.29,-122.39],"98371":[47.195,-122.315],"98373":[47.155,-122.29],"98036":[47.81,-122.29],"98037":[47.838,-122.28],"98087":[47.864,-122.263],"98043":[47.792,-122.308],"98020":[47.8,-122.372],"98026":[47.835,-122.33],"98021":[47.792,-122.21],"98012":[47.84,-122.205],"98201":[47.988,-122.2],"98203":[47.942,-122.221],"98204":[47.905,-122.247],"98208":[47.901,-122.178],"98270":[48.06,-122.15],"98275":[47.92,-122.297],"98290":[47.91,-122.05]},"names":{"seattle":[47.6062,-122.3321],"downtown seattle":[47.608,-122.335],"capitol hill":[47.625,-122.322],"university district":[47.656,-122.308],"u district":[47.656,-122.308],"uw":[47.656,-122.308],"ballard":[47.668,-122.385],"fremont":[47.651,-122.35],"queen anne":[47.637,-122.357],"greenwood":[47.691,-122.355],"northgate":[47.706,-122.326],"lake city":[47.719,-122.295],"west seattle":[47.565,-122.387],"white center":[47.517,-122.355],"beacon hill":[47.568,-122.31],"columbia city":[47.559,-122.286],"rainier beach":[47.515,-122.265],"georgetown":[47.547,-122.32],"central district":[47.611,-122.302],"shoreline":[47.7557,-122.3415],"lake forest park":[47.7568,-122.2807],"kenmore":[47.7573,-122.244],"bothell":[47.7623,-122.2054],"woodinville":[47.7543,-122.1635],"kirkland":[47.6769,-122.206],"redmond":[47.674,-122.1215],"bellevue":[47.6101,-122.2015],"mercer island":[47.5707,-122.2221],"newcastle":[47.539,-122.1557],"issaquah":[47.5301,-122.0326],"sammamish":[47.6163,-122.0356],"renton":[47.4829,-122.2171],"tukwila":[47.474,-122.261],"burien":[47.4704,-122.3468],"seatac":[47.4436,-122.2961],"des moines":[47.4018,-122.3243],"kent":[47.3809,-122.2348],"covington":[47.3582,-122.1219],"maple valley":[47.3926,-122.0465],"auburn":[47.3073,-122.2285],"federal way":[47.3223,-122.3126],"tacoma":[47.2529,-122.4443],"university place":[47.2357,-122.5504],"lakewood":[47.1718,-122.5185],"puyallup":[47.1854,-122.2929],"edmonds":[47.8107,-122.3774],"lynnwood":[47.8209,-122.3151],"mountlake terrace":[47.7882,-122.3087],"mill creek":[47.86,-122.2043],"mukilteo":[47.9445,-122.3046],"everett":[47.979,-122.2021],"marysville":[48.0518,-122.1771],"snohomish":[47.9129,-122.0982],"vashon":[47.4473,-122.4598]},"landmarks":[["Seattle",47.6062,-122.3321],["Bellevue",47.6101,-122.2015],["Redmond",47.674,-122.1215],["Kirkland",47.6769,-122.206],["Renton",47.4829,-122.2171],["Kent",47.3809,-122.2348],["Auburn",47.3073,-122.2285],["Federal Way",47.3223,-122.3126],["Tacoma",47.2529,-122.4443],["Everett",47.979,-122.2021],["Lynnwood",47.8209,-122.3151],["Shoreline",47.7557,-122.3415],["Issaquah",47.5301,-122.0326],["Burien",47.4704,-122.3468],["Bothell",47.7623,-122.2054],["Puyallup",47.1854,-122.2929]]};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let me = null, picked = null;
+
+const miles = (a, b) => {
+  const R = 3958.8, r = x => x * Math.PI / 180;
+  const dLa = r(b[0] - a[0]), dLo = r(b[1] - a[1]);
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+};
+const wkTxt = v => v === 'viability' ? 'up to viability' : v === 'call' ? 'call for limit' : `up to ${Math.floor(v)}w${v % 1 ? ' ' + Math.round((v % 1) * 7) + 'd' : ''}`;
+const isAb = p => p.pill != null || p.inclinic != null;
+
+function lookup(q) {
+  q = q.trim().toLowerCase().replace(/,?\s*wa(shington)?$/, '').trim();
+  const z = q.match(/\b(98\d{3})\b/);
+  if (z && G.zips[z[1]]) return { pt: G.zips[z[1]], label: 'ZIP ' + z[1] };
+  if (z) return { err: `ZIP ${z[1]} isn't in this tool's area yet. Try a nearby city name, or tap the map.` };
+  if (G.names[q]) return { pt: G.names[q], label: q.replace(/\b\w/g, c => c.toUpperCase()) };
+  const k = Object.keys(G.names).find(n => n.startsWith(q) || q.includes(n));
+  if (q && k) return { pt: G.names[k], label: k.replace(/\b\w/g, c => c.toUpperCase()) };
+  return { err: q ? `Couldn't find "${q}". Try a ZIP code like 98122, a city like Renton, or tap the map.` : 'Type a ZIP code or place, or tap the map.' };
+}
+
+// How a provider fits the chosen need + weeks. Returns {ok, text}
+function fit(p, need, wk) {
+  const has = { bc: p.bc, ec: p.ec };
+  if (need === 'bc' || need === 'ec') return { ok: !!has[need], text: '' };
+  if (need !== 'ab') return { ok: true, text: '' };
+  if (!isAb(p)) return { ok: false };
+  if (wk == null) return { ok: true, text: '' };
+  const fits = [];
+  if (typeof p.pill === 'number' && wk <= p.pill) fits.push('abortion pill');
+  if (typeof p.inclinic === 'number' && wk <= p.inclinic) fits.push('in-clinic abortion');
+  if (p.inclinic === 'viability' && wk <= 24) fits.push('in-clinic abortion');
+  if (fits.length) return { ok: true, text: `At ${wk} weeks: ${fits.join(' or ')}` };
+  if (p.pill === 'call' || p.inclinic === 'call' || (p.inclinic === 'viability')) return { ok: true, text: `At ${wk} weeks: call to check` };
+  return { ok: false };
+}
+
+function render() {
+  const need = $('need').value, wkv = $('wk').value, wk = wkv === '' ? null : Math.max(0, +wkv);
+  let rows = P.map(p => ({ p, d: me ? miles(me.pt, [p.lat, p.lon]) : null, f: fit(p, need, wk) })).filter(r => r.f.ok);
+  rows.sort((a, b) => me ? a.d - b.d : a.p.name.localeCompare(b.p.name));
+  const lbl = { all: 'places', bc: 'places for birth control', ec: 'places for emergency contraception', ab: 'places that provide abortion' }[need];
+  $('sum').textContent = me ? `${rows.length} ${lbl}, closest to ${me.label} first.` : `${rows.length} ${lbl}. Enter where you are to sort by distance.`;
+  if (need === 'ab' && wk != null && wk > 26) $('sum').textContent += ' After 26 weeks, call the National Abortion Hotline (1-800-772-9100) or Lilith Clinic for options.';
+  $('list').innerHTML = rows.length ? rows.map((r, i) => card(r, i)).join('') :
+    `<div class="empty"><b>No matches for that combination.</b> Try "Show everything," remove the weeks, or call the National Abortion Hotline at <span class="nowrap">1-800-772-9100</span>.</div>`;
+  draw(rows);
+}
+
+function card({ p, d, f }, i) {
+  const t = [];
+  if (p.bc) t.push('<span class="tag">Birth control</span>');
+  if (p.ec) t.push('<span class="tag">Morning-after pill</span>');
+  if (p.pill != null) t.push(`<span class="tag a">Abortion pill ${esc(wkTxt(p.pill))}</span>`);
+  if (p.inclinic != null) t.push(`<span class="tag a">In-clinic abortion ${esc(wkTxt(p.inclinic))}</span>`);
+  if (p.teen) t.push('<span class="tag">Teen clinic</span>');
+  const dir = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(p.address);
+  const tel = 'tel:' + p.phone.replace(/[^\d]/g, '').slice(0, 11);
+  return `<article class="card" id="c-${esc(p.id)}">
+    <div class="num ${isAb(p) ? 'ab' : 'bc'}">${i + 1}</div>
+    <div><h3>${esc(p.name)}</h3>
+      <p class="addr">${d != null ? `<span class="dist">${d < 10 ? d.toFixed(1) : Math.round(d)} mi</span> · ` : ''}${esc(p.address)}</p>
+      <div class="tags">${t.join('')}</div>
+      ${f.text ? `<p class="fit">${esc(f.text)}</p>` : ''}
+      ${p.notes ? `<p class="cnote">${esc(p.notes)}</p>` : ''}
+      <div class="acts"><a class="p" href="${tel}">Call ${esc(p.phone)}</a><a href="${dir}">Directions</a><a href="${esc(p.url)}">Website</a></div>
+    </div></article>`;
+}
+
+// --- Map (SVG, no external tiles) ---
+const svg = $('map'), fig = $('fig');
+let proj = null;
+function draw(rows) {
+  rows = rows || [];
+  const W = fig.clientWidth, H = fig.clientHeight, pad = W < 520 ? 22 : 36;
+  const pts = P.map(p => [p.lat, p.lon]); if (me) pts.push(me.pt);
+  const la = pts.map(p => p[0]), lo = pts.map(p => p[1]);
+  let a0 = Math.min(...la) - .03, a1 = Math.max(...la) + .03, o0 = Math.min(...lo) - .05, o1 = Math.max(...lo) + .05;
+  const k = Math.cos((a0 + a1) / 2 * Math.PI / 180);
+  const sx = (W - 2 * pad) / ((o1 - o0) * k), sy = (H - 2 * pad) / (a1 - a0), s = Math.min(sx, sy);
+  const cx = (W - (o1 - o0) * k * s) / 2, cy = (H - (a1 - a0) * s) / 2;
+  proj = { f: (lat, lon) => [cx + (lon - o0) * k * s, cy + (a1 - lat) * s], inv: (x, y) => [a1 - (y - cy) / s, o0 + (x - cx) / (k * s)] };
+  const P2 = (lat, lon) => proj.f(lat, lon);
+  let out = '';
+  for (const [n, lat, lon] of G.landmarks) {
+    const [x, y] = P2(lat, lon);
+    out += `<circle cx="${x}" cy="${y}" r="2.5" fill="currentColor" opacity=".35"/>` + (W >= 420 ? `<text x="${x + 6}" y="${y - 6}" font-size="12" fill="currentColor" opacity=".55">${esc(n)}</text>` : '');
+  }
+  if (me) {
+    const [x, y] = P2(me.pt[0], me.pt[1]);
+    for (const r of [10, 5]) { const rp = r / 69 * s; out += `<circle cx="${x}" cy="${y}" r="${rp}" fill="none" stroke="#ff5c8a" stroke-dasharray="4 5" opacity=".8"/><text x="${x + rp * .7 + 4}" y="${y - rp * .7 - 4}" font-size="12" font-weight="700" fill="#ff5c8a">${r} mi</text>`; }
+  }
+  const rank = new Map(rows.map((r, i) => [r.p.id, i + 1]));
+  for (const p of [...P].sort((a, b) => (rank.has(a.id) ? 1 : 0) - (rank.has(b.id) ? 1 : 0))) {
+    const [x, y] = P2(p.lat, p.lon), n = rank.get(p.id), on = n != null;
+    const fill = isAb(p) ? '#00a86b' : '#ffd6e0';
+    out += `<g class="pin" data-id="${esc(p.id)}" style="cursor:pointer" opacity="${on ? 1 : .25}"><title>${esc(p.name)}</title><circle cx="${x}" cy="${y}" r="${on && n <= 9 ? 11 : 7}" fill="${fill}" stroke="currentColor" stroke-width="1.5"/>${on && n <= 9 ? `<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="12" font-weight="800" fill="${isAb(p) ? '#04140d' : '#7a1f3a'}">${n}</text>` : ''}</g>`;
+  }
+  if (me) { const [x, y] = P2(me.pt[0], me.pt[1]); out += `<circle class="you" cx="${x}" cy="${y}" r="7" fill="#ff5c8a"/><circle cx="${x}" cy="${y}" r="7" fill="#ff5c8a" stroke="#fff" stroke-width="2"/>`; }
+  svg.style.color = getComputedStyle(document.body).color;
+  svg.innerHTML = out;
+}
+
+function setMe(m, src) {
+  me = m; $('msg').textContent = src || ''; render();
+  if (window.innerWidth < 860) $('sum').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+$('f').addEventListener('submit', e => {
+  e.preventDefault();
+  const q = $('where').value;
+  if (!q.trim()) { render(); $('msg').textContent = me ? '' : 'Tip: add your ZIP or tap the map to sort by distance.'; return; }
+  const r = lookup(q);
+  if (r.err) { $('msg').textContent = r.err; return; }
+  setMe(r, `Showing results near ${r.label}.`);
+});
+$('need').addEventListener('change', render);
+$('wk').addEventListener('change', render);
+svg.addEventListener('click', e => {
+  const pin = e.target.closest('.pin');
+  if (pin) { const c = $('c-' + pin.dataset.id); if (c) { document.querySelectorAll('.card.hl').forEach(n => n.classList.remove('hl')); c.classList.add('hl'); c.scrollIntoView({ behavior: 'smooth', block: 'center' }); } return; }
+  const b = svg.getBoundingClientRect(), [lat, lon] = proj.inv(e.clientX - b.left, e.clientY - b.top);
+  setMe({ pt: [lat, lon], label: 'the spot you tapped' }, 'Using the spot you tapped on the map.');
+});
+$('exit').addEventListener('click', () => {
+  document.body.innerHTML = '<p style="font:18px system-ui;padding:40px">Seattle weather: <a href="https://www.weather.gov/sew/">weather.gov/sew</a></p>';
+  document.title = 'Weather';
+});
+const ro = new ResizeObserver(() => render()); ro.observe(fig);
+render();
+}
+</script>
+</body>
+</html>
